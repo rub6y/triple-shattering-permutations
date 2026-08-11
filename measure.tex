@@ -1,0 +1,1388 @@
+\documentclass[12pt]{amsart}
+
+\usepackage{amssymb,amscd,amsthm, verbatim,amsmath,color,fancyhdr, mathrsfs}
+\usepackage{graphicx}
+\usepackage{turnstile}
+\usepackage{multicol}
+\usepackage{enumerate}
+\usepackage{tikz-cd}
+\usepackage{dsfont}
+\usepackage{bbm}
+
+%\usepackage{polski}
+\usepackage[english]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+
+\def\tequiv{\ensuremath\sdststile{}{}}
+
+\usepackage[letterpaper, left=2.5cm, right=2.5cm, top=2.5cm,
+bottom=2.5cm,dvips]{geometry}
+
+\setcounter{section}{0}
+
+\theoremstyle{definition}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{obs}[thm]{Observation}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{rem}[thm]{Remark}
+\newtheorem{defi}[thm]{Definition}
+\newtheorem{exa}[thm]{Example}
+\newtheorem{conj}[thm]{Conjecture}
+\newtheorem{que}[thm]{Question}
+\newtheorem{hyp}[thm]{Hypothesis}
+\newtheorem{prob}[thm]{Problem}
+
+\newcommand{\bigslant}[2]{{\raisebox{.2em}{$#1$}\left/\raisebox{-.2em}{$#2$}\right.}}
+
+
+\title{Triple shattering permutation problem and its' geometric/measure theoretic reformulation}
+\author{Bartłomiej Bychawski}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Problem and reformulation}
+
+The original problem is to prove or disprove the following conjecture.
+
+\begin{conj}[Triple shattering permutation problem]
+    Let $\sigma_1,\ldots,\sigma_6 \in S_n$ and let $T_n(\sigma_1,\ldots,\sigma_6)$ be the number of three element subsets $\{x,y,z\} \subseteq [n]$ such that among ordered triples $\big(\sigma_1(x),\sigma_1(y),\sigma_1(z)\big)$, \ldots, $\big(\sigma_6(x),\sigma_6(y),\sigma_6(z)\big)$ each of them is ordered in a different way (the relation between order in the triple and the order form smallest to biggest). Now we let:
+    $$
+    \mathfrak{S}(n) = {\dbinom{n}{3}}^{-1} \max_{\sigma_1,\ldots,\sigma_6 \in S_n} T_n(\sigma_1,\ldots,\sigma_6).
+    $$
+    Then $\lim_{n \to \infty} \mathfrak{S}(n) = \frac{1}{2}$.
+\end{conj}
+
+It is known that inequality $\leq \frac{1}{2}$ holds and lower bounds close to this value ($\geq \frac{482}{975} = 0.494...$) have been shown with the help of computer search and blow-up constructions.
+
+I present the reformulation which changes the above limit computation into an optimization problem of some continuous function over some compact metric space (Borel probability measures with certain properties and weak* topology). The idea is mine (this is what I was talking about when we had dinner in Budapest), but since I did not work much with measure theory, I prompted the free version of chat GPT to give me the exact basic result from this area which will be helpful to show the equivalence of interests. I knew that those results existed, just did not know the names, and was not sure at first glance if there are any details which should be filled in -- it turns out it is pretty straightforward.
+
+Before I present the reformulation, we need to define or recall some concepts.
+
+\begin{thm}[Riesz–Markov–Kakutani representation theorem] Let $X$ be the locally compact Hausdorff topological space. Consider $C_0(X)$, the linear space of compactly supported functions with $\ell_{\infty}$ norm. Then for every continuous linear functional $\varphi: C_0(X) \rightarrow \mathbb{R}$ there exists an unique signed borel measure $\mu$ such that for every $f \in C_0(X)$ we have
+$$
+\varphi(f) = \int_{X} f \  d\mu.
+$$
+\end{thm}
+
+\begin{obs}
+    Conversely, every signed borel measure gives rise to an operator $\varphi_{\mu}: C(X) \rightarrow \mathbb{R}$ by the formula
+    $$
+    C(X) \ni f \mapsto \int_X f \ d\mu,
+    $$
+    hence there is a natural bijection between the set of signed borel measures on $X$ and the elements of the space ${C(X)}^*$.
+\end{obs}
+
+\begin{defi}[weak*-topology]
+    Given a topological linear space $Y$, the \textit{weak* topology} of the continuous dual $Y^*$ is the coarsest topology in which for any $y \in Y$ the function
+    $$
+    Y^* \ni \varphi \mapsto \varphi(x) \in \mathbb{R}
+    $$
+    is continuous.
+\end{defi}
+
+\begin{obs}
+    If $X$ is the compact topological space and $Y = C(X)$, then the weak* topology is the coarsest topology such that for any continuous function $f\colon X \rightarrow \mathbb{R}$ the map
+    $$
+    C(X)^* \ni \varphi \mapsto \varphi(f) \in \mathbb{R}
+    $$
+    is continuous.
+\end{obs}
+
+\begin{thm}[Banach–Alaoglu theorem]
+    Let $Y$ be a topological normed vector space. Let $B_{Y^*}$ be the unit ball inside $Y^*$ with respect to the operator norm. Then $B_{Y^*}$ is weak* compact.
+\end{thm}
+
+%\begin{thm}
+%    Space of measures is metrisable
+%\end{thm}
+
+\begin{defi} \label{DEFI: space A}
+    Define $\mathcal{A}$ to be space of all (nonegative) borel probability measures on the 6-dimensional cube ${[0,1]}^6$ such that each of its marginals along any of the six variables $x_i \in [0,1]$ is the 1-dimensional Lebesgue measure $\lambda^1$.
+\end{defi}
+
+\begin{prop}
+    $\mathcal{A}$ is a compact %metrisable
+    topological space when considered with weak* topology.
+\end{prop}
+\begin{proof}
+    Observe that $X = [0,1]^6$ is compact, hence there is a natural bijection between ${C([0,1]^6)}^*$ and signed borel measures on the space $[0,1]^6$, hence we can give the later the weak* topology.
+    
+    Apply the Banach–Alaoglu theorem for $Y=C([0,1]^6)$ to observe that $\mathcal{B} = B_{Y^*}$ is weak* compact. Note that for every probability measure $\mu$ and every $f \in C(X)$ satisfying $\vert f(x) \vert \leq 1$ for each $x \in X$ we have
+    $
+    \left\vert \int_X f \ d\mu \right\vert \leq 1
+    $,
+    hence $\mu \in \mathcal{B}$ so indeed $\mathcal{A} \subseteq \mathcal{B}$. This shows that to deduce compactness of $\mathcal{A}$ you just need to show that $\mathcal{A}$ is closed in $\mathcal{B}$.
+
+    %\textcolor{red}{AAA} 
+    Observe, that nonegative measures correspond to nonegative functionals, hence equality
+    $$
+    \mathcal{P} = \mathcal{B} \cap 
+    \Big\{
+            \mu \in {C({[0,1]}^6 )}^*
+        :
+            \mu(1_{   
+                {[0,1]}^6   
+            })
+            =
+            1 
+    \Big\}
+    \cap
+    %\left(
+    \bigcap_{
+        \substack{
+        f \in C({[0,1]}^6) \\
+        f \text{ is nonegative}
+        }
+    }
+        \Bigg\{
+            \mu \in {C({[0,1]}^6 )}^* 
+        :
+            \int_{{[0,1]}^6} f \ d\mu \geq 0
+        \Bigg\}
+    %\right)
+    $$
+    holds, where $\mathcal{P}$ is the space of probability measures on ${[0,1]}^6$. We therefore see that $\mathcal{P}$ is the closed subset of $\mathcal{B}$.
+
+    To conclude, note that marginal measures are determined by integrals of continuous functions which depend only on one variable, hence equality
+    $$
+    \mathcal{A} = \mathcal{P} \cap 
+    \bigcap_{
+        \substack{
+        f \in C([0,1]) \\
+        i \in [6]
+        }
+    }
+    \Bigg\{
+        \mu \in {C({[0,1]}^6 )}^* 
+    :
+        \int_{{[0,1]}^6} f(x_i) \ d\mu(x_1,\ldots,x_6)
+        = 
+        \int_{[0,1]} f(x) \ d\lambda^1(x)
+    \Bigg\}
+    $$
+    holds. We therefore see that $\mathcal{A}$ is the closed subset of $\mathcal{P}$, hence a closed subset of $\mathcal{B}$ and the proof is complete.
+\end{proof}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{defi}
+    Let $\mathcal{S}$ to be the subset of ${(S_3)}^6$ made of $6$-tuples $s=(\sigma_1,\ldots,\sigma_6)$ such that $\sigma_i \neq \sigma_j$ whenever $i \neq j$. For a given element $s \in \mathcal{S}$ we define the region %the subset $\mathcal{D}_s \subset {({[0,1]}^6)}^3$ to be
+    $$
+    \mathcal{D}_s = 
+    \bigg\{
+        (\mathbf{x}^1,\mathbf{x}^2,\mathbf{x}^3) \in {({[0,1]}^6)}^3
+    :
+        \forall i,j \in [3] \ \forall k \in [6] \ x_i^k < x_j^k \text{ iff. } \sigma_k(i) < \sigma_k(j)
+    \bigg\}.
+    $$
+\end{defi}
+
+\begin{defi}
+    For any $s \in \mathcal{S}$ and borel measures $\mu_1,\mu_2,\mu_3$ on $[0,1]^6$ we define 
+    $$
+    \mathcal{J}_s(\mu_1,\mu_2,\mu_3) 
+    :=
+    \int_{
+        {({[0,1]}^6)}^3
+    } 
+    1_{\mathcal{D}_s}(\mathbf{x}^1,\mathbf{x}^2,\mathbf{x}^3) \ d\mu_1(\mathbf{x}^1) d\mu_2(\mathbf{x}^2) d\mu_3(\mathbf{x}^3),
+    $$
+    $$
+    \mathcal{J}(\mu_1,\mu_2,\mu_3) = \sum_{s \in \mathcal{S}} \mathcal{J}_s(\mu_1,\mu_2,\mu_3).
+    $$
+    Moreover, for simplicity we use the notation $\mathcal{J}_s(\mu)=\mathcal{J}_s(\mu,\mu,\mu)$ and $\mathcal{J}(\mu)=\mathcal{J}(\mu,\mu,\mu)$. Define also $\mathcal{D} = \bigcup_{s \in \mathcal{S}} \mathcal{D}_s$ and observe that then 
+    $$
+    \mathcal{J}(\mu_1,\mu_2,\mu_3) 
+    :=
+    \int_{
+        {({[0,1]}^6)}^3
+    } 
+    1_{\mathcal{D}}(\mathbf{x}^1,\mathbf{x}^2,\mathbf{x}^3) \ d\mu_1(\mathbf{x}^1) d\mu_2(\mathbf{x}^2) d\mu_3(\mathbf{x}^3).
+    $$
+\end{defi}
+
+\begin{lem} \label{LEM: functional which measures products of 3 hypercubes is continuous}
+    For any $6$-dimensional hypercubes (with sides parallel to the sides of the whole space) $C_1,C_2,C_3 \subseteq [0,1]^6$ the functional $\varphi \colon \mathcal{A}^3 \rightarrow \mathbb{R}$ given by the formula 
+    $$
+    \mathcal{A}^3 \ni (\mu_1,\mu_2,\mu_3) \mapsto \int_{ {([0,1]^6)}^3 } 1_{C_1 \times C_2 \times C_3}(\mathbf{x}^1,\mathbf{x}^2,\mathbf{x}^3) \ d\mu_1(\mathbf{x}^1) d\mu_2(\mathbf{x}^2) d\mu_3(\mathbf{x}^3)
+    $$
+    is continuous.
+\end{lem}
+\begin{proof}
+    Let us start by observing that
+    $
+    \varphi(\mu_1,\mu_2,\mu_3) = %\prod_{i=1}^3 
+    \mu_1(C_1) \mu_2(C_2) \mu_3(C_3)
+    $.
+    This shows that we only need to prove that for any hypercube $C \subseteq [0,1]^6$ a functional
+    $\psi: \mathcal{A} \rightarrow \mathbb{R}$ given by the formula
+    $
+    \psi(\mu) = \mu({C})
+    $
+    is continuous. 
+    
+    Define $f_{\varepsilon}: [0,1]^6 \rightarrow \mathbb{R}$ to be a function which is $0$ outside $C$ and satisfies equality
+    $$
+    f_{\varepsilon}(\mathbf{x}) 
+    =
+    \mathrm{min}
+        \big(
+            1
+            ,
+            \varepsilon^{-1} \mathrm{dist}(\mathbf{x},\partial C) 
+        \big).
+    $$
+    Observe that for each measure $\mu$ we have
+    $$
+    \mathrm{lim}_{\varepsilon \rightarrow 0^+}  
+    \int_{[0,1^6]}
+    f_\varepsilon \ d\mu = \mu(C)
+    .
+    $$ 
+    Since those integrals are growing and each of those operators is weak* continuous on $\mathcal{A}$, the map $\mu \mapsto \mu(C)$ is continuous from below. Using the sequence of functions $g_{\varepsilon}: [0,1]^6 \rightarrow \mathbb{R}$ which equal $1$ on $C$ and outside satisfy 
+    $$
+    f_{\varepsilon}(\mathbf{x}) 
+    =
+    \mathrm{max}
+        \big(
+            0
+            ,
+            1-
+            \varepsilon^{-1} \mathrm{dist}(\mathbf{x},\partial C) 
+        \big)
+    $$
+    in a similar fashion we show that the map $\mu \mapsto \mu(\overline{C})$ is weak* continuous from above. To complete the proof notice that for each $\mu \in \mathcal{A}$ we have $\mu(\partial C) = 0$, hence indeed $\psi$ is weak* continuous as wanted.
+\end{proof}
+
+\begin{lem} \label{LEM: integral over continuous function is continuous}
+    For every continuous function $f \colon {({[0,1]}^6)}^3 \rightarrow \mathbb{R}$ the functional $\varphi \colon \mathcal{A}^3 \rightarrow \mathbb{R}$ given by the formula
+    $$
+    \mathcal{A}^3 \ni (\mu_1,\mu_2,\mu_3) \mapsto \int_{ {([0,1]^6)}^3 } f(\mathbf{x}^1,\mathbf{x}^2,\mathbf{x}^3) \ d\mu_1(\mathbf{x}^1) d\mu_2(\mathbf{x}^2) d\mu_3(\mathbf{x}^3)
+    $$
+    is continuous.
+\end{lem}
+\begin{proof}
+    Each continuous function can be decomposed into a positive and negative parts, hence we will only deal with nonnegative continuous functions. Since ${([0,1]^6)}^3$ is compact, each continuous function satisfies
+    $$
+    \forall\varepsilon>0 \ \exists \delta>0 \ \forall \mathbf{x},\mathbf{y} \in {([0,1]^6)}^3 
+    \quad
+    |\mathbf{x} - \mathbf{y}| < \delta 
+    \ \Rightarrow \
+    |f(\mathbf{x}) - f(\mathbf{y})| < \varepsilon
+    ,
+    $$
+    and hence each continuous function can be approximated from below in the $\ell_{\infty}$ norm by a finite sums of step functions supported on hypercubes. By Lemma \ref{LEM: functional which measures products of 3 hypercubes is continuous} each of those step functions are continuous, hence we see that $\varphi$ is a pointwise limit of a growing family of continuous functions, hence it is weak* continuous from below. Analogous argument with the approximation by step functions from above shows that $\varphi$ indeed is weak* continuous.
+\end{proof}
+
+It is worth noting that a slightly more technically awful proof following the same general idea would give the same conclusion when we replace $\mathcal{A}$ by a bigger space $\mathcal{P}$ -- I decided to go with this version as it is all we need.
+
+\begin{prop}
+    For every $s \in \mathcal{S}$ functional $\mathcal{J}_s \colon \mathcal{A}^3 \rightarrow \mathbb{R}$ is continuous.
+\end{prop}
+\begin{proof}
+    Take the functions $f_{\varepsilon} \colon {([0,1]^6)}^3 \rightarrow \mathbb{R}$ to equal $0$ outside $\mathcal{D}_s$ and for any $(\mathbf{x}^1,\mathbf{x}^2,\mathbf{x}^3) \in \mathcal{D}_s$ we have
+    $$
+    f_{\varepsilon}(\mathbf{x}^1,\mathbf{x}^2,\mathbf{x}^3) = \mathrm{min}
+    \big(
+        1
+    ,
+        \mathrm{dist}
+        \big(
+            (\mathbf{x}^1,\mathbf{x}^2,\mathbf{x}^3)
+            ,
+            \partial \mathcal{D}_s
+        \big)
+    \big).
+    $$
+    Observe that we have
+    \begin{multline*}
+    \mathrm{lim}_{\varepsilon \rightarrow 0^+}  
+    \int_{{([0,1^6])}^3}
+    f_\varepsilon(\mathbf{x}^1,\mathbf{x}^2,\mathbf{x}^3) \ d\mu_1(\mathbf{x}^1) d\mu_2(\mathbf{x}^2) d\mu_3(\mathbf{x}^3)
+    =
+    \\
+    \int_{
+        {({[0,1]}^6)}^3
+    } 
+    1_{\mathcal{D}_s}(\mathbf{x}^1,\mathbf{x}^2,\mathbf{x}^3) \ d\mu_1(\mathbf{x}^1) d\mu_2(\mathbf{x}^2) d\mu_3(\mathbf{x}^3)
+    .
+    \end{multline*}
+
+    Lemma \ref{LEM: integral over continuous function is continuous} tells us that each of the functions we take a limit of is continuous, so its limit is weak* continuous from below. Using analogous argument we show that the map
+    $$
+    \mathcal{A}^3 \ni (\mu_1,\mu_2,\mu_3) \mapsto \int_{
+        {({[0,1]}^6)}^3
+    } 
+    1_{\overline{\mathcal{D}_s}}(\mathbf{x}^1,\mathbf{x}^2,\mathbf{x}^3) \ d\mu_1(\mathbf{x}^1) d\mu_2(\mathbf{x}^2) d\mu_3(\mathbf{x}^3)
+    $$
+    is weak* continuous from above. To conclude it is enough to observe that since all marginals of $\mu_1,\mu_2,\mu_3$ are the Levesque measures $\lambda^1$, the measure of $\partial \mathcal{D}_s$ is $0$ for every measure $\mu_1 \otimes \mu_2 \otimes \mu_3$ whenever those belong to $\mathcal{A}$. This means that two functionals we know to be weak* continuous from below and above are in fact the same functional and it is exactly $\mathcal{J}_s$, hence it is weak* continuous indeed.
+    %continous both from up and bellow, as a follow up from the fact that measure of the boundary of $D_s$ has measure $0$, without boundary one direction of continuity (open sets to infinity), and with boundary from -infinity.
+\end{proof}
+
+\begin{cor}
+    Functional $\mathcal{J} \colon \mathcal{A} \rightarrow \mathbb{R}$ is continuous.
+\end{cor}
+\begin{proof}
+    Observe that for any $s \in \mathcal{S}$ we have $\mathcal{J}_s(\mu) = \mathcal{J}_s(\mu,\mu,\mu)$, hence as a composition of continuous functions, it is continuous. Now since $\mathcal{J} \colon \mathcal{A} \rightarrow \mathbb{R}$ is a finite sum of continuous functions, it is indeed continuous.
+\end{proof}
+
+
+
+
+Before we proceed to the proof of the main theorem, we need to define maps $\iota_n \colon {(S_n)}^6 \rightarrow \mathcal{A}$ for each $n \in\mathbb{N}$. Those maps are the way of passing from the combinatorial permutation problem and measure-theoretic optimization problem.
+
+\begin{defi}
+    For any $n \in \mathbb{N}$ and $a_1,\ldots,a_6 \in [n]$ let $C_{a_1,\ldots,a_6}^n \subset {[0,1]}^6$ be the hypercube
+    $$
+    \Big[\frac{a_1-1}{n},\frac{a_1}{n}\Big]
+    \times
+    \ldots
+    \times
+    \Big[\frac{a_6-1}{n},\frac{a_6}{n}\Big]
+    .
+    $$
+    Let $n \in\mathbb{N}$. The map $\iota_n \colon {(S_n)}^6 \rightarrow \mathcal{A}$ is given by the formula
+    $$
+    \iota_n(\sigma_1,\ldots,\sigma_6)
+    =
+    n^5
+    \sum_{i=1}^n \lambda^6_{
+        C^n_{\sigma_1(i),\cdots,\sigma_6(i)}
+    }
+    ,
+    $$
+    where $\lambda^6_D$ denotes the $6$-dimensional Lebesgue measure restricted to subset $D \subset {[0,1]}^6$.
+\end{defi}
+
+\begin{thm}[Reformulation of the triple shattering permutation problem] \label{THM: reformulation of the triple shattering permutation problem}
+    $$
+    \lim_{n \to \infty} \mathfrak{S}(n) = \sup_{\mu \in \mathcal{A}} 
+    \mathcal{J}(\mu).
+    $$
+\end{thm}
+\begin{proof}
+    We will prove two inequalities separately. We start by showing
+    $$
+    \lim_{n \to \infty} \mathfrak{S}(n) \leq \sup_{\mu \in \mathcal{A}} 
+    \mathcal{J}(\mu).
+    $$
+    To obtain this inequality we construct the appropriate measure $\mu$ based on given extremal $6$-tuples of permutations. Let us take any $n \in \mathbb{N}$ and let $(\sigma_1^n, \ldots, \sigma_6^n) \in {(S_n)}^6$ satisfy
+    $$
+    \mathfrak{S}(n) = {\dbinom{n}{3}}^{-1} T_n(\sigma_1^n,\ldots,\sigma_6^n).
+    $$
+    Define $\mu_n = \iota_n(\sigma_1^n,\ldots,\sigma_6^n)$. We will now show that $\mathcal{J}(\mu_n) = \mathfrak{S}(n) + O(n^{-1})$. To achieve this goal let us put 
+    $$
+    \mathcal{B}_n 
+    := 
+    \bigg\{ 
+        (\mathbf{x}^1,\mathbf{x}^2,\mathbf{x}^3) \in {({[0,1]}^6)}^3
+    :
+        \exists \ i\neq j \in [3], k \in [n] \quad
+        x_1^i,x_1^j \in 
+            \Big[
+                \frac{k-1}{n},\frac{k}{n}
+            \Big]
+    \bigg\}.
+    $$
+    Observe that for any measure $\nu$ from $\mathcal{A}$ we have $\nu \otimes \nu \otimes \nu (\mathcal{B}) = O(n^{-1})$ since the marginal measures are known to be $\lambda^1$ and the conditions imposed on elements from $\mathcal{B}$ can be described using only one variable from each vector $\mathbf{x}^i$. Now that this is established, observe that
+    $$
+    \mathcal{J}(\mu_n) 
+    = 
+    \int_{
+        {({[0,1]}^6)}^3 \backslash \mathcal{B}_n
+    } 
+    1_{\mathcal{D}}(\mathbf{x}^1,\mathbf{x}^2,\mathbf{x}^3) \ d\mu_n(\mathbf{x}^1) d\mu_n(\mathbf{x}^2) d\mu_n(\mathbf{x}^3)
+    +
+    O(n^{-1}).
+    $$
+    Combinatorial interpretation of the main term yields
+    $$
+    \int_{
+        {({[0,1]}^6)}^3 \backslash \mathcal{B}_n
+    } 
+    1_{\mathcal{D}}(\mathbf{x}^1,\mathbf{x}^2,\mathbf{x}^3) \ d\mu_n(\mathbf{x}^1) d\mu_n(\mathbf{x}^2) d\mu_n(\mathbf{x}^3)
+    =
+    \underbrace{{(n^5 \cdot n^{-6})}^3}_{
+        \substack
+        {
+            \text{measure of a single} \\
+            \text{$(6\cdot 3)$-dim hypercube}
+        }
+    } 
+    \underbrace{
+    \big(
+    6\cdot T_3(\sigma_1^n,\cdots,\sigma_6^n)
+    \big)
+    }_{
+    \text{number of good hypercubes}
+    },
+    $$
+    hence we have
+    \begin{multline*}
+    \mathcal{J}(\mu_n) 
+    = 
+    {\Big(\frac{n^3}{6}\Big)}^{-1} T_3(\sigma_1^n,\cdots,\sigma_6^n)
+    +
+    O(n^{-1})
+    =
+    {\Big(\frac{n^3}{6}\Big)}^{-1} \binom{n}{3} \mathfrak{S}(n)
+    +
+    O(n^{-1})
+    =
+    \\
+    \big(1-O(n^{-1})\big) \mathfrak{S}(n)
+    +
+    O(n^{-1})
+    = 
+    \mathfrak{S}(n)
+    +
+    O(n^{-1})
+    \end{multline*}
+    as desired. Applying compactness of $\mathcal{A}$, we find a measure $\mu \in \mathcal{A}$ which is a weak* limit of a subsequence ${\{ \mu_{N_i}\}}_{i \in \mathbb{N}} \subset \mathcal{A}$. Continuity of $\mathcal{J}\colon \mathcal{A} \rightarrow \mathbb{R}$ ensures that
+    $$
+    \mathcal{J}(\mu) 
+    =
+    \lim_{i \rightarrow \infty} \mathcal{J}(\mu_{N_i}) 
+    =
+    \lim_{i \rightarrow \infty} \mathfrak{S}(N_i)
+    +
+    O(N_i^{-1})
+    =
+    \lim_{i \rightarrow \infty} \mathfrak{S}(N_i)
+    =
+    \lim_{n \rightarrow \infty} \mathfrak{S}(n)
+    .
+    $$
+
+    Now we move on to showing 
+    $$
+    \sup_{\mu \in \mathcal{A}} \mathcal{J}(\mu)
+    \leq
+    \lim_{n \to \infty} \mathfrak{S}(n)
+    .
+    $$
+    In fact we will show that for each $n \geq 3$ and $\mu \in \mathcal{A}$ inequality $\mathcal{J}(\mu)
+    \leq
+    \mathfrak{S}(n)$ holds. For fixed $n$ and $\mu$ let $\mathbf{x}^k$ ($k \in [n]$) be $n$ independent variables distributed each with respect to $\mu$. For a sample $(\mathbf{x}^1,\ldots,\mathbf{x}^n) \in {([0,1]^6)}^n$ and each $i \in [6]$ we define $\sigma_i(\mathbf{x}^1,\ldots,\mathbf{x}^n)$ to be a permutation which orders $[n]$ in the same order as numbers $x^1_i,\ldots,x^n_i$ are. Note, that since $\mu \in \mathcal{A}$, the probability of any two numbers from $x^1_i,\ldots,x^n_i$ being equal is $0$ hence we may ignore this situation. Now we calculate
+    \begin{multline*}
+    \underset{\mathbf{x}^1,\ldots,\mathbf{x}^n \sim \mu}{\mathbb{E}} 
+    T_n
+    \big(
+        \sigma_1(\mathbf{x}^1,\ldots,\mathbf{x}^n)
+        ,
+        \ldots
+        ,
+        \sigma_6(\mathbf{x}^1,\ldots,\mathbf{x}^n)
+    \big)
+    =
+    \\
+    \sum_{
+    \{i,j,k\} \in \binom{[n]}{3}
+    }
+    \
+    \underset{\mathbf{x}^i,\mathbf{x}^j,\mathbf{x}^k \sim \mu}{\mathbb{P}}
+        (
+            \text{
+                $\mathbf{x}^i,\mathbf{x}^j$ and $\mathbf{x}^k$ are ordered differently in each coordinate of ${[0,1]}^6$
+            }
+        )
+    =
+    \\
+    \sum_{
+    \{i,j,k\} \in \binom{[n]}{3}
+    }
+    \
+    \int_{
+        {
+        ({[0,1]}^6)
+        }^3
+    }
+    1_{\mathcal{D}}(\mathbf{x}^i,\mathbf{x}^j,\mathbf{x}^k) d\mu(\mathbf{x}^i) d\mu(\mathbf{x}^j) d\mu(\mathbf{x}^k)
+    =
+    %\\
+    \sum_{
+    \{i,j,k\} \in \binom{[n]}{3}
+    }
+        \mathcal{J}
+        (
+            \mu
+        )
+    =
+    \binom{n}{3}
+    \mathcal{J}(
+    \mu
+    )
+    .
+    \end{multline*}
+
+    This shows that if we use distribution $\mu$ to generate our variables and hence permutations $\sigma_1,\ldots,\sigma_6$, on average we obtain $\binom{n}{3}
+    \mathcal{J}(
+    \mu
+    )$ shattering triples. Since it is the average, there exists a $6$-tuple which shatters at least this many triples and consequently
+    $$
+    \mathfrak{S}(n) \geq \binom{n}{3}^{-1} \Bigg(  \binom{n}{3}
+    \mathcal{J}(
+    \mu
+    ) \Bigg) = \mathcal{J}(
+    \mu
+    )
+    $$
+    as wanted. This inequality is preserved in the limit and hence the proof is complete.
+\end{proof}
+
+The main result has therefore been established, however before we finish this section, we show one result which may become useful later.
+
+\begin{prop} \label{PROP: linear necessary condition for maximizers}
+    If $\mu$ maximizes $\mathcal{J}$ over $\mathcal{A}$, then for any $\nu \in \mathcal{A}$ we have
+    $$
+    \mathcal{J}(\mu,\mu,\nu)
+    \leq
+    \mathcal{J}(\mu,\mu,\mu).
+    $$
+\end{prop}
+\begin{proof}
+    Consider the function $f\colon [0,1] \rightarrow \mathbb{R}$ given by the formula
+    $
+    f(t) = \mathcal{J}
+    \big(
+    (1-t) \mu + t \nu
+    \big).
+    $
+    Multilinearity and symmetry of $\mathcal{J}(\cdot,\cdot,\cdot)$ yields
+    $$
+    f(t) = 
+    {(1-t)}^3 \mathcal{J}(\mu,\mu,\mu)
+    + 
+    3t{(1-t)}^2 \mathcal{J}(\mu,\mu,\nu)
+    +
+    3t^2{(1-t)} \mathcal{J}(\mu,\nu,\nu)
+    +
+    t^3 \mathcal{J}(\nu,\nu,\nu),
+    $$
+    hence it is in fact a polynomial and therefore $f'(0)$ is well defined. Since $\mathrm{im}f \subset \mathrm{im} \mathcal{J}$ we have $f'(0) \leq 0$. Calculating directly we obtain
+    $$
+    0 \geq f'(0) = 3\mathcal{J}(\mu,\mu,\nu) - 3\mathcal{J}(\mu,\mu,\mu)
+    $$
+    which completes the proof.
+\end{proof}
+
+
+
+
+\section{Stability in the pair shattering permutations problem}
+
+Even tho we have a clear conjecture and some partial results exists, \textit{triple shattering permutation problem} still remains open. It may be useful to study the easier case, the \textit{pair shattering permutation problem} (already solved) to gain some intuition on what is the right language to describe the behavior of such permutations and ones which shatter close to maximal number of permutations.
+
+\begin{thm}
+    [Pair shattering permutation problem]
+    Let $\sigma_1,\sigma_2 \in S_n$ and let $P_n(\sigma_1,\sigma_2)$ be the number of two element subsets $\{x,y\} \subseteq [n]$ such that among ordered pairs $\big(\sigma_1(x),\sigma_1(y)\big)$, $\big(\sigma_2(x),\sigma_2(y)\big)$ each of them is ordered in a different way. Now we let:
+    $$
+    \mathfrak{S}_2(n) = {\dbinom{n}{2}}^{-1} \max_{\sigma_1,\sigma_2 \in S_n} P_n(\sigma_1,\sigma_2).
+    $$
+    Then $\lim_{n \to \infty} \mathfrak{S}_2(n) = 1$, in fact $\mathfrak{S}_2(n) = 1$ for any $n \geq 2$.
+\end{thm}
+
+Using the same techniques as above, one may obtain the following reformulation, even without knowing the real maximal value.
+
+\begin{defi}
+    We define $\mathcal{A}_2$ to be the space of nonnegative probability measures on ${[0,1]}^2$ with both marginals being the Lebesgue measure.
+\end{defi}
+
+\begin{defi}
+    Define $\mathcal{D}_2 \subset [0,1]^2$ to be the region
+    $$
+    \mathcal{D}_2 
+    =
+    \Big\{
+    (\mathbf{x}^1,\mathbf{x}^2) \in {({[0,1]}^2)}^2
+    :
+    \text{pairs $x_1^1,x_1^2$ and $x_2^1,x_2^2$ are ordered differently}
+    \Big\}
+    .
+    $$
+\end{defi}
+
+\begin{defi}
+    For any borel measures $\mu_1,\mu_2$ on $[0,1]^2$ we define 
+    $$
+    \mathcal{J}_2(\mu_1,\mu_2) 
+    :=
+    \int_{
+        {({[0,1]}^2)}^2
+    } 
+    1_{\mathcal{D}_2}(\mathbf{x}^1,\mathbf{x}^2) \ d\mu_1(\mathbf{x}^1) d\mu_2(\mathbf{x}^2).
+    $$
+    Moreover, for simplicity we use the notation $\mathcal{J}_2(\mu)=\mathcal{J}_2(\mu,\mu)$.
+\end{defi}
+
+\begin{prop}
+    Pair shattering permutation problem has an equivalent formulation
+    $$
+    \lim_{n \to \infty} \mathfrak{S}_2(n) = \sup_{\mu \in \mathcal{A}_2} 
+    \mathcal{J}_2(\mu).
+    $$
+\end{prop}
+
+It is also easy to observe which measure is the maximizer, as it is simply a weak* limit of measures produced from pairs of permutations of finite sets which produce extremal examples. 
+
+\begin{obs}[Measure-theoretic maximizer] \label{OBS: measure maximizer of pair shattering}
+    Let $\ell$ be the line segment from the point $(0,1)$ to the point $(1,0)$ and define $\lambda = \frac{1}{\sqrt{2}} \lambda^1_{\ell}$ to be the normalized $1$-dimensional Lebesgue measure on $\ell$. Then 
+    $\lambda \in \mathcal{A}_2$ and $\mathcal{J}_2(\lambda)=1$.
+\end{obs}
+
+With only a little preparation one may prove, that this maximizer is unique.
+
+\begin{defi}
+    For any $n \in \mathbb{N}$ we define maps $\rho_n \colon \mathcal{A}_2 \rightarrow \mathcal{A}_2$ by the formula
+    $$
+    \rho_n(\mu) 
+    =
+    n^2 
+        \sum_{i,j \in [n]} 
+        \mu(C_{i,j}^n) \lambda^2_{C_{i,j}}
+    ,
+    $$
+    where 
+    $C_{i,j}^n 
+    = 
+            \big[
+                \frac{i-1}{n},\frac{i}{n}
+            \big] 
+    \times
+            \big[
+                \frac{j-1}{n},\frac{j}{n}
+            \big]
+    $
+    and $\lambda^2_D$ is the Lebesgue measure restricted to $D \subset [0,1]^2$.
+\end{defi}
+
+\begin{lem} \label{LEM: approximations converge to original measure}
+    For any $\mu \in \mathcal{A}$ we have $\lim_{n \rightarrow \infty} \rho_n(\mu) = \mu$.
+\end{lem}
+\begin{proof}
+    We need to show that for every continuous function $f \colon [0,1]^2 \rightarrow \mathbb{R}$ equality
+    $$
+    \lim_{n \rightarrow \infty}
+    \int_{[0,1]^2} f \ d\rho_n(\mu)
+    = 
+    \int_{[0,1]^2} f \ d\mu
+    $$
+    holds. %Since each continuous function can be decomposed into a positive and negative part, we can assume that $f \geq 0$. 
+    The space $[0,1]^2$ is compact, so each continuous function $f$ satisfies
+    $$
+    \forall\varepsilon>0 \ \exists \delta>0 \ \forall \mathbf{x},\mathbf{y} \in [0,1]^2
+    \quad
+    |\mathbf{x} - \mathbf{y}| < \delta 
+    \ \Rightarrow \
+    |f(\mathbf{x}) - f(\mathbf{y})| < \varepsilon
+    .
+    $$
+    Take arbitrary $\varepsilon > 0$. Now take $N_{\varepsilon}$ to be an integer such that $N_{\varepsilon}^{-1} < \delta$. We will show that for any $n \geq N_\varepsilon$ inequality
+    $$
+    \left|
+    \int_{[0,1]^2} f \ d\rho_n(\mu)
+    -
+    \int_{[0,1]^2} f \ d\mu
+    \right|
+    < \varepsilon
+    $$
+    holds. We will start by bounding the expression under the absolute value from below. Define
+    $$
+    f_n(x_1,x_2) = \underset{
+        (y_1,y_2) 
+        \in 
+        C_
+            {
+                n \lceil x_1/n \rceil
+                ,
+                n \lceil x_2/n \rceil
+            }
+    }{\mathrm{min}}
+    f(y_1,y_2).
+    $$
+    Obviously $f_n(x_1,x_2) \leq f(x_1,x_2)$, hence
+    $$
+    \int_{[0,1]^2} f_n \ d\mu \leq \int_{[0,1]^2} f \ d\mu.
+    $$
+    On the other hand ${\lVert f-f_n \rVert}_{\infty} \leq \varepsilon$ by the choice of $n$, hence
+    $$
+    \int_{[0,1]^2} f_n \ d\mu - \int_{[0,1]^2} f \ d\mu \geq -\varepsilon
+    .
+    $$
+    Now observe that
+    \begin{multline*}
+    \int_{[0,1]^2} f_n \ d\mu
+    =
+    \sum_{i,j \in [n]} \mu(C_{i,j}^n) 
+    f_n\Big(\frac{i}{n} - \frac{1}{2n}, \frac{j}{n} - \frac{1}{2n}\Big)
+    \leq \\
+    \sum_{i,j \in [n]} \mu(C_{i,j}^n)
+    \Bigg(
+        n^2
+        \int_{[0,1]^2} f \ d\lambda^2_{C_{i,j}}
+    \Bigg)
+    =
+    \int_{[0,1]^2} f \ d\rho_n(\mu),
+    \end{multline*}
+    hence combining with the previous inequality we obtain
+    $$
+    \int_{[0,1]^2} f \ d\rho_n(\mu) - \int_{[0,1]^2} f \ d(\mu) \geq - \varepsilon.
+    $$
+    Following the same idea we obtain the opposite inequality and hence indeed for each $n \geq N_{\varepsilon}$ inequality
+    $$
+    \left|
+    \int_{[0,1]^2} f \ d\rho_n(\mu)
+    -
+    \int_{[0,1]^2} f \ d\mu
+    \right|
+    < \varepsilon
+    $$
+    holds and the proof is complete.
+\end{proof}
+
+\begin{prop} [Uniqueness of the maximizer] \label{PROP: unique measure-theoretic maximizer of J2}
+    The measure $\lambda$ defined in Observation \ref{OBS: measure maximizer of pair shattering} is the unique maximizer of the functional $\mathcal{J}_2 \colon \mathcal{A}_2 \rightarrow \mathbb{R}$.
+\end{prop}
+\begin{proof}
+    Let $\mu \in \mathcal{A}_2$ be such that $\mathcal{J}_2(\mu)=1$. Thanks to Lemma \ref{LEM: approximations converge to original measure} it is enough to determine $\rho_n(\mu)$ for each $n \geq 2$ to determine $\mu$. Take any $n \geq 2$ and consider $\rho_n(\mu)$. 
+    
+    If there exists $i_1 < i_2$ an $j_1 < j_2$ such that $\mu(C_{i_1,j_1}^n) >0$ and $\mu(C_{i_2,j_2}^n) >0$, then one has $\mathcal{J}_2(\mu) \leq 1 - \mu(C_{i_1,j_1}^n)\mu(C_{i_2,j_2}^n) < 1$. This implies that for our $\mu$ no such pair exists. 
+
+    Since for each $i \in [n]$ we have equalities
+    $$
+    \frac{1}{n} = \sum_{j=1}^n \mu(C_{i,j}^n) = \sum_{j=1}^n \mu(C_{j,i}^n),
+    $$
+    we deduce at first, that if $\mu(C_{1,n}^n) < 1$, then there exists $k < n$ and $l>1$ such that $\mu(C_{1,k}^n) > 0$ and $\mu(C_{l,n}^n) > 0$. This contradicts the previously showed claim, hence $\mu(C_{1,n}^n) = 1$. Iterating this reasoning we see that for each $i \in [n]$ equality $\mu(C_{i,n+1-i}^n) = 1$ holds. This shows that $\rho_n(\mu) = \rho_n(\lambda)$. Since $n$ was an arbitrary natural number, Lemma \ref{LEM: approximations converge to original measure} ensures that $\mu = \lambda$.% and the proof is complete.
+\end{proof}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Now that uniqueness is established we can easily show the measure-theoretic stability.
+
+\begin{cor} [Measure-theoretic stability] \label{COR: measure theoretic stability of pair shattering}
+    For every open neighborhood $\mathcal{U} \subset \mathcal{A}$ of $\lambda$ there exists $\delta > 0$ such that for each $\mu \in \mathcal{A}$ inequality $\mathcal{J}_2(\mu) \geq 1-\delta$ implies $\mu \in \mathcal{U}$.
+\end{cor}
+\begin{proof}
+Assume by contradiction that such $\delta$ does not exists, that is, there is a sequence ${\{\nu_n\}}_{n \in \mathbb{N}} \subset \mathcal{A} \backslash \mathcal{U}$ such that $\mathcal{J}_2(\nu_n) \geq 1 - \frac{1}{n}$. Observe that $\mathcal{A} \backslash \mathcal{U}$ is compact, hence there is a growing sequence ${\{N_i\}}_{i \in \mathbb{N}}$ such that ${\{\nu_{N_i}\}}_{i \in \mathbb{N}}$ converges to some $\nu \in \mathcal{A} \backslash \mathcal{U}$. By continuity of $\mathcal{J}_2$ we have
+$$
+\mathcal{J}_2(\nu) = \lim_{i \rightarrow \infty} \mathcal{J}_2(\nu_{N_i}) = 1
+$$
+which contradicts the uniqueness of the maximizer established in Proposition \ref{PROP: unique measure-theoretic maximizer of J2} as $\nu \notin \mathcal{U}$ and $\lambda \in \mathcal{U}$ by definition. This contradiction allows us to conclude. 
+\end{proof}
+
+To obtain combinatorial stability, we need to work with a special measure-theoretic metric and its discrete counterpart.
+
+\begin{thm}[$1$-Wasserstein metric and Kantorovich-Rubinstein duality]
+    For any compact metric space $X$ and borel measures $\mu, \nu$ the function
+    $$
+    \mathcal{W}_1(\mu,\nu) := \inf_{\pi \in \Pi(\mu,\nu)} \int_{X \times X} |x-y| \ d\pi(x,y),
+    $$
+    where $\Pi(\mu,\nu)$ is the space of borel measures on $X \times X$ with marginals $\mu$ and $\nu$, is a metric called \textit{$1$-Wasserstein metric} which induces the weak* topology on the topological space of borel measures on $X$. Moreover \textit{Kantorovich-Rubinstein duality} states that
+    $$
+    \mathcal{W}_1(\mu,\nu) 
+    =
+    \sup_{
+        \substack{
+            f \in C(X), \\
+            \mathrm{Lip}(f) \leq 1
+        }
+    } 
+        \Bigg(
+            \int_{X} f \ d\mu
+            -
+            \int_{X} f \ d\nu
+        \Bigg)
+    .
+    $$
+\end{thm}
+
+In our case we will consider $X=[0,1]^2$ with the distance given the norm $|(x,y)| := |x| + |y|$.
+
+\begin{defi} [discrete version of $1$-Wasserstein metric]
+    Given a natural number $n \in \mathbb{N}$ and two six tuples $(\sigma_1,\sigma_2),(\tau_1,\tau_2) \in {(S_n)}^2$ we define
+    $$
+    \mathcal{DW}_{1,n}
+    \big(
+        (\sigma_1,\sigma_2)
+        ,
+        (\tau_1,\tau_2) 
+    \big)
+    :=
+    \min_{\pi \in S_n} 
+    \Bigg(
+    \frac{1}{n^2}
+        \sum_{k=1}^n \sum_{i=1}^2 
+            \big|
+            \sigma_i(k) - \tau_i\pi(k)
+            \big|
+    \Bigg).
+    $$
+\end{defi}
+
+Before we proceed let us comment on the metric above. It is easily seen that 
+$P_n(\sigma_1,\sigma_2) = P_n(\sigma_1\pi,\sigma_2\pi)$. Notice how the minimum present in the metric formula captures this and treats those two as essentially the same object. 
+
+\begin{defi}
+    For any $n \in \mathbb{N}$ let $\iota_n \colon {(S_n)}^2 \rightarrow \mathcal{A}_2$ be given by the formula
+    $$
+    \iota_n(\sigma_1,\sigma_2) = n \sum_{i=1}^n \lambda^2_{C^n_{\sigma_1(i),\sigma_2(i)}}.
+    $$
+    Moreover define $\delta_n \colon {(S_n)}^2 \rightarrow \mathcal{P}({[0,1]}^2)$ to be given by the formula
+    $$
+    \delta_n(\sigma_1,\sigma_2) = \frac{1}{n} \sum_{i=1}^n 
+    \delta_{
+        (
+            {2\sigma_1(i)-1}/{2n}
+            ,
+            {2\sigma_2(i)-1}/{2n}
+        )
+    }
+    .
+    $$
+\end{defi}
+Observe that the first map changes permutations into an appropriately spaced squares while the second one changes permutations into a finite amount of points.
+
+\begin{lem} \label{LEM: equivalence of continous and siscrete W1 metric}
+    For any $n \in \mathbb{N}$ and any two pairs $(\sigma_1,\sigma_2),(\tau_1,\tau_2) \in {(S_n)}^2$ we have equality
+    $$
+    \mathcal{W}_1
+    \big(
+        \delta_n(\sigma_1,\sigma_2)
+        ,
+        \delta_n(\tau_1,\tau_2)
+    \big)
+    =
+    \mathcal{DW}_{1,n}
+    \big(
+        (\sigma_1,\sigma_2)
+        ,
+        (\tau_1,\tau_2) 
+    \big) 
+    .
+    $$
+\end{lem}
+\begin{proof}
+    Let $V \subset {\mathbb{R}}^{([n] \times [n]) \times ([n] \times [n])}$ be the affine subspace given by equations
+    $$
+    \sum_{k,l \in [n]} x_{(i,j),(k,l)} 
+    = 
+    \begin{cases}
+        1 & \text{if there exists } m \in [n] \text{ such that } (i,j)=
+        (\sigma_1(m),\sigma_2(m)) \\
+        0 & \text{otherwise}
+    \end{cases}
+    ,
+    $$
+    $$
+    \sum_{i,j \in [n]} x_{(i,j),(k,l)} 
+    = 
+    \begin{cases}
+        1 & \text{if there exists } m \in [n] \text{ such that } (k,l)=
+        (\tau_1(m),\tau_2(m)) \\
+        0 & \text{otherwise}
+    \end{cases}
+    .
+    $$
+    Now consider the subset $\mathcal{V} \subset V$ which additionally satisfies inequalities $x_{(i,j),(k,l)} \geq 0$ for all $((i,j),(k,l)) \in ([n] \times [n]) \times ([n] \times [n])$. Equations defining $V$ automatically allow us to deduce $x_{(i,j),(k,l)} \leq 1$, hence $\mathcal{V}$ is a compact and closed subset of the linear space $V$. 
+    
+    By the definition of the $\mathcal{W}_1$ norm we have
+    \begin{multline*}
+    \mathcal{W}_1
+    \big(
+        \delta_n(\sigma_1,\sigma_2)
+        ,
+        \delta_n(\tau_1,\tau_2)
+    \big)
+    =
+    \\
+    \inf_
+        {\pi \in 
+            \Pi
+            (
+                \delta_n(\sigma_1,\sigma_2)
+                ,
+                \delta_n(\tau_1,\tau_2)
+            )
+        }
+    \int_{[0,1]^2 \times [0,1]^2} |\mathbf{x}^1-\mathbf{x}^2| \ d\pi(\mathbf{x}^1,\mathbf{x}^2)
+    =
+    \\
+    \inf_{
+        \substack
+        {
+            \nu \in \mathcal{V} 
+        }
+    }
+    \frac{1}{n^2}
+    \sum_{k,l \in [n]}
+    \nu_{(\sigma_1(k),\sigma_2(k)),(\tau_1(l),\tau_2(l))}
+    \Bigg(
+    \sum_{i=1}^2
+    |\sigma_i(k) - \tau_i(l)| 
+    \Bigg)
+    .
+    \end{multline*}
+    Observe that the last functional is in fact a linear functional on $V$ restricted to $\mathcal{V}$. Since $\mathcal{V}$ is a convex and compact subset, infimum has to be attained at some extremal point. 
+
+    It is easy to see \textit{(but it is tedious to write down rigorously and therefore I wish not to write it)} that extremal points are exactly the ones which have exactly one nonzero number in each row and column. This means that in fact one can write a permutation $\pi \colon [n] \rightarrow [n]$ such that
+    $$
+    \nu_{(\sigma_1(k),\sigma_2(k)),(\tau_1(l),\tau_2(l))} 
+    = 
+    \begin{cases}
+        1 & \text{if } l=\pi(k), \\
+        0 & \text{otherwise.}
+    \end{cases}
+    $$
+    This shows that in fact
+    $$
+    \mathcal{W}_1
+    \big(
+        \delta_n(\sigma_1,\sigma_2)
+        ,
+        \delta_n(\tau_1,\tau_2)
+    \big)
+    =
+    \min_{
+        \substack
+        {
+            \pi \in S_n
+        }
+    }
+    \frac{1}{n^2}
+    \sum_{k \in [n]}
+    \Bigg(
+    \sum_{i=1}^2
+    |\sigma_i(k) - \tau_i\pi(k)| 
+    \Bigg)
+    =
+    \mathcal{DW}_{1,n}
+    \big(
+        (\sigma_1,\sigma_2)
+        ,
+        (\tau_1,\tau_2) 
+    \big)
+    .
+    $$
+    The proof is now complete.
+\end{proof}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{thm} [Stability result for the pair shattering permutation problem] \label{THM: stability of the pair shattering permutation problem}
+    Let $n \in \mathbb{N}$, $\sigma_1,\sigma_2 \in S_n$. For every $\varepsilon > 0$ there exists $\delta > 0$ such that for every $n \gg \delta^{-1}$ inequality
+    $$
+    P_n(\sigma_1,\sigma_2) \geq (1- \delta) \binom{n}{2} 
+    $$
+    implies
+    $$
+    \mathcal{DW}_{1,n}
+    \big(
+        (\sigma_1,\sigma_2)
+        ,
+        (\mathrm{id}_{[n]},n+1 - \mathrm{id}_{[n]}) 
+    \big)
+    \leq \varepsilon.
+    $$
+\end{thm}
+\begin{proof}
+    Thanks to the approximations similar to the ones present in the proof of Theorem \ref{THM: reformulation of the triple shattering permutation problem} we obtain 
+    $$
+    \mathcal{J}_2(\iota_n(\sigma_1,\sigma_2)) = \binom{n}{2}^{-1} P_n(\sigma_1,\sigma_2) - O(n^{-1}).
+    $$
+    Now choose $\delta_0$ to be such that $\delta_0 \leq \varepsilon$ and for each $\mu \in \mathcal{A}_2$ inequality $\mathcal{J}_2(\mu) \geq 1 - \delta_0$ implies 
+    $$
+    \mathcal{W}_1(\mu,\lambda) \leq \varepsilon/2.
+    $$
+    Such a constant exists thanks to Corollary \ref{COR: measure theoretic stability of pair shattering}. Now take $n \gg \delta_0^{-1}$ and $\delta = \delta_0/2$. We will show that in fact this is the $\delta$ we are looking for. 
+
+    Combining initial estimate with the established approximation and the size of $n$ we obtain
+    $$
+    \mathcal{J}_2(\iota_n(\sigma_1,\sigma_2)) = \binom{n}{2}^{-1} P_n(\sigma_1,\sigma_2) - O(n^{-1})
+    \geq
+    \binom{n}{2}^{-1} (1- \delta) \binom{n}{2} P_n - \delta_0/2 = 1 - \delta_0.
+    $$
+    By the choice of $\delta_0$ we deduce that
+    $
+    \mathcal{W}_1(\iota_n(\sigma_1,\sigma_2),\lambda) \leq \varepsilon/2
+    $. 
+    
+    Applying to triangle inequality and Kantorovich-Rubinstein duality we obtain
+    \begin{multline*}
+    \bigg|
+    \mathcal{W}_1
+    \big(
+        \iota_n(\sigma_1,\sigma_2)
+        ,
+        \lambda
+    \big)
+    -
+    \mathcal{W}_1
+    \big(
+        \delta_n(\sigma_1,\sigma_2)
+        ,
+        \delta_n(\mathrm{id}_n,n+1-\mathrm{id}_n)
+    \big)
+    \bigg|
+    \leq
+    \\
+    \mathcal{W}_1
+    \big(
+        \iota_n(\sigma_1,\sigma_2)
+        ,
+        \delta_n((\sigma_1,\sigma_2)
+    \big)
+    +
+    \mathcal{W}_1
+    \big(
+        \lambda
+        ,
+        \delta_n(\mathrm{id}_n,n+1-\mathrm{id}_n)
+    \big)
+    =
+    O(n^{-1})
+    .
+    \end{multline*}
+    This establishes
+    $
+    \mathcal{W}_1
+    \big(
+        \delta_n(\sigma_1,\sigma_2)
+        ,
+        \delta_n(\mathrm{id}_n,n+1-\mathrm{id}_n)
+    \big)
+    =
+    \mathcal{W}_1
+    \big(
+        \iota_n(\sigma_1,\sigma_2)
+        ,
+        \lambda
+    \big)
+    +
+    O(n^{-1})
+    $. Since $n \gg \delta_0^{-1} \geq \varepsilon^{-1}$ we obtain
+    $$
+    \mathcal{W}_1
+    \big(
+        \delta_n(\sigma_1,\sigma_2)
+        ,
+        \delta_n(\mathrm{id}_n,n+1-\mathrm{id}_n)
+    \big)
+    \leq
+    \varepsilon/2 + \varepsilon/2 = \varepsilon.
+    $$
+    Applying Lemma \ref{LEM: equivalence of continous and siscrete W1 metric} completes the proof.
+\end{proof}
+
+It is worth noting, that the above result is based on the measure-theoretic stability result which is based purely on the uniqueness of the maximizer and compactness of $\mathcal{A}_2$. If one proves the uniqueness of the maximizer of $\mathcal{J}$ over $\mathcal{A}$, above reasoning may be easily extrapolated to obtain a stability result for triple shattering permutation problem.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\section{Closing remarks}
+
+It is worth noting that one may also translate the $k$-tuples shattering permutation problems to measure-theoretic terms in the similar manner. There are however some other questions which are worth asking, namely
+
+\subsection{A conjectural codimension-one structure for the triple shattering maximizer}
+
+Observation \ref{OBS: measure maximizer of pair shattering} identifies the maximizer of $\mathcal{J}_2$ as the uniform measure on the segment $\{x_1+x_2=1\} \subset [0,1]^2$ -- which is exactly the central hyperplane of the cube $[0,1]^2$, i.e. the level set of $\mathbf{x} \mapsto x_1+x_2$ through the cube's center. Proposition \ref{PROP: unique measure-theoretic maximizer of J2} shows this is not a coincidence of the particular maximizer but a hard constraint: \textit{any} $\mu \in \mathcal{A}_2$ with $\mathcal{J}_2(\mu)=1$ is forced onto this hyperplane.
+
+\begin{defi}
+    Define the \textit{central hyperplane} $H \subset [0,1]^6$ by
+    $$
+    H = \left\{ \mathbf{x} \in [0,1]^6 : \sum_{k=1}^6 x_k = 3 \right\}.
+    $$
+\end{defi}
+
+\begin{conj}[Codimension-one concentration of the maximizer] \label{CONJ: codim 1}
+    Every $\mu \in \mathcal{A}$ maximizing $\mathcal{J}$ satisfies $\mu(H) = 1$, that is, $\mu$ is supported on $H$.
+\end{conj}
+
+This is currently an empirical conjecture, not a theorem, but the computational evidence for it (produced alongside this note, see the accompanying \texttt{PermutationProblem} repository) is substantial: every near-optimal $6$-tuple of permutations found by independent search strategies -- basin-hopping local search, simulated annealing, and a battery of ad-hoc constrained generators -- lands \textit{exactly} on the discretized analogue of $H$ (row sums $\sum_k \sigma_k(i) = 3(n-1)$ for every point $i$), and a PCA of the point clouds produced by \textit{unconstrained} search shows that the smallest covariance eigenvalue shrinks, and its eigenvector's cosine similarity with the all-ones direction $(1,\ldots,1)/\sqrt 6$ (the normal of $H$) grows towards $1$, precisely as the achieved value of $\mathcal{J}_n$ approaches the best known bounds. In other words, concentration onto $H$ and closeness to optimality track each other in every experiment run so far, exactly as Conjecture \ref{CONJ: codim 1} predicts.
+
+It is natural to ask whether the proof of Proposition \ref{PROP: unique measure-theoretic maximizer of J2} can simply be repeated for $\mathcal{J}$. It cannot, at least not directly, and it is worth recording why. That proof rests on a single combinatorial dichotomy: for $k=2$ there are only two possible relative orderings of a pair, so two blocks $C_{i_1,j_1}^n, C_{i_2,j_2}^n$ with $i_1<i_2$ and $j_1<j_2$ are \textit{never} shattering-compatible with each other -- any mass placed on both is simply wasted, which is what forces $\mu$ onto the anti-diagonal. For $k=6$ the relevant combinatorial object indexing $\mathcal{J}$ is $\mathcal{S} \subset {(S_3)}^6$, tuples of \textit{three}-element order types, and shattering of a triple requires all six coordinates' order types to be \textit{pairwise distinct} elements of $S_3$ -- a much weaker and more permissive condition than the $k=2$ case's binary "agree or disagree". Consequently, unlike the $k=2$ argument, one cannot point to a single pair of off-$H$ blocks and show that moving mass off of them can only help: off-$H$ configurations are not obviously wasteful in the same local, two-point sense.
+
+\subsubsection{A failed direct approach: reflection through $H$}
+
+The most naive way to try to force mass onto $H$ is to symmetrize $\mu$ against the affine reflection through $H$,
+$$
+r_H(\mathbf{x}) = \mathbf{x} - \frac{2}{6}\Big(\sum_{k=1}^6 x_k - 3\Big)(1,\ldots,1),
+$$
+and hope that $\mathcal{J}\big(\tfrac{1}{2}(\mu + (r_H)_*\mu)\big) \geq \mathcal{J}(\mu)$ with strict inequality whenever $\mu(H)<1$, which by concavity-type arguments would force any maximizer onto $H$. This fails at the very first step: $r_H$ does not map $[0,1]^6$ into itself, so $(r_H)_*\mu$ need not even lie in $\mathcal{A}$. For instance $\mathbf{x} = (1,0,0,0,0,0)$ has $\sum x_k = 1$, and $r_H(\mathbf{x}) = (5/3,\,2/3,\,2/3,\,2/3,\,2/3,\,2/3) \notin [0,1]^6$. (Compare this with the $k=2$ case, where the analogous reflection $x \mapsto (1-x_2,1-x_1)$ \textit{does} preserve $[0,1]^2$ -- an accident of $k=2$ that does not survive to $k=6$: the reflection through a hyperplane with normal $(1,\ldots,1)$ maps the cube into itself only when the hyperplane also happens to be an axis-permutation-symmetric diagonal cut compatible with the cube's own reflection symmetry along each axis individually, which is exactly the $k=2$ anti-diagonal case, $x\mapsto 1-x$ per coordinate composed with a swap.) Any attempt at a symmetrization argument therefore needs a cube-compatible substitute for $r_H$ (e.g. reflecting only the *conditional* distribution along the $(1,\ldots,1)$ direction, clipped to stay in the cube), and it is not clear such a substitute still satisfies the identity $\mathcal{J}(\text{average}) \geq \text{average of } \mathcal{J}$, since (as \S3.4's symmetrization experiment already found empirically for the full orbit-averaging map) $\mathcal{J}$ is a non-concave cubic functional and naive averaging of good witnesses is known to produce much worse ones.
+
+\subsubsection{The right framework: multi-marginal optimal transport duality}
+
+Proposition \ref{PROP: linear necessary condition for maximizers} says that a maximizer $\mu$ must itself maximize the \textit{linear} functional $\nu \mapsto \mathcal{J}(\mu,\mu,\nu) = \int_{[0,1]^6} g_\mu \, d\nu$ over $\mathcal{A}$, where $g_\mu(\mathbf{z}) := \int_{{([0,1]^6)}^2} 1_\mathcal{D}(\mathbf{x},\mathbf{y},\mathbf{z}) \, d\mu(\mathbf{x})\,d\mu(\mathbf{y})$. This is worth stating precisely, because $\mathcal{A}$ is exactly the transportation polytope $\Pi(\lambda^1,\ldots,\lambda^1)$ of couplings of six copies of Lebesgue measure on $[0,1]$ (Definition \ref{DEFI: space A}), so maximizing a linear functional over it \textit{is} a multi-marginal optimal transport problem, with cost $c = -g_\mu$ and all six marginals equal to $\lambda^1$.
+
+\begin{prop} \label{PROP: duality necessary condition}
+    Let $\mu$ maximize $\mathcal{J}$ over $\mathcal{A}$. There exist bounded functions $u_1,\ldots,u_6 \colon [0,1] \rightarrow \mathbb{R}$ such that
+    $$
+    g_\mu(\mathbf{z}) \leq \sum_{k=1}^6 u_k(z_k) \qquad \text{for (Lebesgue-a.e.) } \mathbf{z} \in [0,1]^6,
+    $$
+    with equality $\mu$-almost everywhere.
+\end{prop}
+\begin{proof}[Proof sketch]
+    This is the multi-marginal Kantorovich duality theorem (see e.g. Pass, \textit{Multi-marginal optimal transportation problem: a review}, Thm 2.1 and surrounding discussion) applied to the cost $-g_\mu$ on $\Pi(\lambda^1,\ldots,\lambda^1)$. The theorem requires $g_\mu$ to be upper semicontinuous (or a suitable a.e.-limit of such); this can be obtained exactly as in the proof that follows Lemma \ref{LEM: integral over continuous function is continuous} (the continuity of $\mathcal{J}_s$), by approximating $1_\mathcal{D}$ from above and below with the $\varepsilon$-Lipschitz cutoffs already used there, and using that $\mu \otimes \mu(\partial \mathcal{D}) = 0$ since all marginals of $\mu$ are non-atomic. Existence of the maximizer $\mu$ itself (rather than mere existence of a maximum value) then gives complementary slackness: on the support of the optimal coupling $\mu$, the constraint $g_\mu(\mathbf{z}) \leq \sum_k u_k(z_k)$ must be tight, else mass could be profitably moved (in the sense of the standard multi-marginal argument) to increase the value of the linear functional, contradicting maximality of $\mu$ for that very functional (Proposition \ref{PROP: linear necessary condition for maximizers}).
+\end{proof}
+
+Proposition \ref{PROP: duality necessary condition} is the honest generalization of the $k=2$ argument, and it is exactly what the Frank--Wolfe machinery of \S5--\S6 already computes: $g_\mu$ (up to the constant $3$) is the gradient $\nabla f$ evaluated at $\mu$, and the potentials $u_1,\ldots,u_6$ are precisely the dual variables of the assignment linear program the LP oracle solves at each Frank--Wolfe step. The reason it does \textit{not} immediately yield Conjecture \ref{CONJ: codim 1} is that, unlike the two-marginal case, the extreme points (and more generally the optimal supports) of a multi-marginal transportation polytope with $N \geq 3$ marginals are \textit{not} in general concentrated on the graph of a function or on any fixed low-dimensional affine set -- this is a genuinely harder and only partially understood question in multi-marginal optimal transport (see again Pass's survey, \S3, and the references therein on the structure of $c$-monotone sets for $N\geq3$ marginals). For $N=2$, every extreme point of a transportation polytope between two non-atomic measures is automatically supported on the graph of a measure-preserving bijection -- a $1$-dimensional, hence codimension-$1$, set -- which is why the $k=2$ maximizer being supported on a curve was never really about $H$ specifically, only about which curve. For $N=6$ there is no analogous automatic dimension bound: the discrete LP oracle in \S6 shows only that extreme points of the \textit{discretized} polytope have support of size at most $6n-5$ (a classical fact about transportation polytopes with $N$ marginals of size $n$, giving support $\leq N(n-1)+1$), which bounds sparsity but does not by itself force that sparse support onto $H$.
+
+\textbf{Where this leaves the proof attempt.} Conjecture \ref{CONJ: codim 1} is not resolved by either of the two natural strategies tried here: the direct symmetrization approach fails outright because the relevant reflection does not preserve the cube, and the correct duality-based necessary condition (Proposition \ref{PROP: duality necessary condition}) is real and useful -- it is the theoretical counterpart of the existing Frank--Wolfe/LP-oracle code -- but does not by itself imply concentration on $H$, since that would require additional, currently-unproven structure specific to the shattering cost $-g_\mu$ (e.g. showing the optimal potentials $u_k$ force every point of the optimal support to have $z_k$ increasing in a way that sums to a constant). This should be treated as open.
+
+\begin{que}
+    Can one impose quantitative bounds on $\delta$ in Theorem \ref{THM: stability of the pair shattering permutation problem}? For example, can one prove $\delta \gg \varepsilon^c$ for some positive constant $c >0$?
+\end{que}
+
+It is worth commenting, that the proof of Theorem \ref{THM: stability of the pair shattering permutation problem} presented in the previous section inherits the bounds on $\delta$ from Corollary \ref{COR: measure theoretic stability of pair shattering} which is a purely qualitative result which uses the proof by contradiction to obtain the existence of desired number $\delta$. As a consequence, even in such an easy problem, there are no effective stability results.
+
+\begin{que}
+    What is the asymptotic of the error term $\mathfrak{S}(n) - \frac{1}{2}$?
+\end{que}
+
+This phenomena only becomes a reasonable problem in the triple shattering permutation problem, as in pair shattering permutation problem we constantly have equality $\mathfrak{S}_2(n)=1$.
+
+
+
+%\begin{defi} [discrete version of $1$-Wasserstein metric]
+%    Given a natural number $n \in \mathbb{N}$ and two six tuples $(\sigma_1,\ldots,\sigma_6),(\tau_1,\ldots,\tau_6) \in {(S_n)}^6$ we define
+%    $$
+%    \mathcal{DW}_{1,n}
+%    \big(
+%        (\sigma_1,\ldots,\sigma_6)
+%        ,
+%        (\tau_1,\ldots,\tau_6) 
+%    \big)
+%    :=
+%    \min_{\pi \in S_n} 
+%    \Bigg(
+%    \frac{1}{n^2}
+%        \sum_{k=1}^n \sum_{i=1}^6 
+%            \big|
+%            \sigma_i(k) - \pi\tau_i(k)
+%            \big|
+%    \Bigg).
+%    $$
+%\end{defi}
+ 
+
+\newpage
+\section{How do we adapt the problem for computer search?}
+
+We will start by choosing $n$ and optimize the lower bound on $\mathcal{J}$ while only considering measures of a given resolution. We now make all of this precise.
+
+\begin{defi}
+    Take a map $ \varphi_n \colon \mathbb{R}^{{[n]}^6} \rightarrow \mathcal{M}$ by formula
+    $$
+    \mathbf{a} = { \big\{ a_{i_1,\cdots,i_6} \big\} }_{i_1,\ldots,i_6 \in [n]} \mapsto \sum_{i_1,\ldots,i_6 \in [n]} a_{i_1,\cdots,i_6} 
+    \Bigg(
+    n^6
+    \lambda^6_{
+        C^n_
+        {
+            i_1,\cdots,i_6
+        }
+    }
+    \Bigg)
+    .
+    $$
+\end{defi}
+
+\begin{obs}
+$C^n_{i_1,\cdots,i_6} \times C^n_{j_1,\cdots,j_6} \times C^n_{k_1,\cdots,k_6} \subset \mathcal{D}$ is equivalent with saying that the orders of $(i_1,j_1,k_1),\ldots,(i_6,j_6,k_6)$ are all different. Weight of $C^n_{i_1,\cdots,i_6} \times C^n_{j_1,\cdots,j_6} \times C^n_{k_1,\cdots,k_6}$ is $a_{i_1,\cdots,i_6} \cdot a_{j_1,\cdots,j_6} \cdot a_{k_1,\cdots,k_6}$.
+\end{obs}
+
+\begin{defi}
+    For any given $n$ let $\mathcal{D}^n$ be the subset of $\mathcal{D}$ made of all the cubes of the form $C^n_{i_1,\cdots,i_6} \times C^n_{j_1,\cdots,j_6} \times C^n_{k_1,\cdots,k_6}$ which belong to $\mathcal{D}$. Moreover define $\mathcal{A}_n = \mathrm{im}\varphi_n \cap \mathcal{A}$ and let $\mathcal{J}_n \colon \mathcal{A}_n \rightarrow \mathbb{R}$ to be given by
+    $$
+    \mathcal{J}_n(\mu) := \int_{   {([0,1]^6)}^3   } 1_{\mathcal{D}^n}(\mathbf{x}^1,\mathbf{x}^2,\mathbf{x}^3) \ d\mu(\mathbf{x}^1) d\mu(\mathbf{x}^2) d\mu(\mathbf{x}^3).
+    $$
+    Since $\mathcal{D}_n \subset \mathcal{D}$, obviously $\mathcal{J}_n(\mu) \leq \mathcal{J}(\mu)$.
+\end{defi}
+
+\begin{prob}
+    Give the best possible lower bounds on $\mathrm{max}_{\mu \in \mathcal{A}_n} \mathcal{J}_n(\mu)$.
+\end{prob}
+
+Now we describe how to actually solve this problem. To make it easier to understand, we do not add index ''$n$'' to every object and function we define, even tho they ultimately depend on the choice of $n$. 
+
+To make it computable it will be easier to work with $f = \mathcal{J}_n \circ \varphi_n$. We have to start by defining the region over which we optimize, since we can only consider vectors $\nu \in \mathbb{R}^{{[n]}^6}$ such that $\varphi_n(\nu) \in \mathcal{A}$.
+
+\begin{defi}
+    For any $\vec{k} \in [n]^6$ and $i \in [n]$ we define $\iota_j(\vec{k},i)$ to be an element of $[n]^6$ which has $i$ on the $j$-th position and if you remove this coordinate you are left with vector $\vec{k}$. Furthermore, for any $i \in [n]$ and $j \in [6]$ define
+    $$
+    g_{i,j}(\mathbf{a}) = \sum_{\vec{k} \in [n]^5} a_{\iota_j(\vec{k},i)}.
+    $$
+\end{defi}
+
+\begin{defi}
+    Let $\mathcal{V} \subset \mathbb{R}^{{[n]}^6}$ be the affine subspace defined by equations
+    $$
+    g_{i,j}(\mathbf{a}) = \frac{1}{n} \quad  \forall i \in [n], \ j \in [6].
+    $$
+    In other words, for an appropriate $6n \times n^6$ matrix $G$ and $\mathbf{b} \in \mathbb{R}^{6n}$ we have
+    $$
+    \mathcal{V} = 
+    \Big\{
+            \mathbf{a} \in \mathbb{R}^{{[n]}^6}
+        :
+            G\mathbf{a} = \mathbf{b}
+    \Big\}.
+    $$
+\end{defi}
+
+%\begin{defi}
+%    Let $\mathcal{V}_0 \subset \mathbb{R}^{{[n]}^6}$ be the affine subspace defined by equations
+%    $g_{i,j}(\alpha) = 0$ for all $i \in [n]$ and $j \in [6]$. Moreover let $\lambda = {  \big\{ \frac{1}{n^6} \big\}  }_{(i_1,\ldots,i_6) \in [n]^6} \in \mathbb{R}^{{[n]}^6}$. Observe that
+%    $$
+%    \mathcal{V} = \lambda + \mathcal{V}_0.
+%    $$
+%\end{defi}
+
+\begin{defi}
+    Let $\mathcal{W} \subset \mathcal{V}$ be the subset made of elements $\mathbf{a} \in \mathbb{R}^{{[n]}^6}$ such that for each $i_1,\ldots,i_6 \in [n]$ inequality $a_{i_1,\ldots,i_6} \geq 0$ holds. Therefore we have
+    $$
+    \mathcal{W} = 
+    \Big\{
+            \mathbf{a} \in \mathbb{R}^{{[n]}^6}
+        :
+            G\mathbf{a} = \mathbf{b}
+            , \
+            \mathbf{a} \geq 0
+    \Big\}.
+    $$
+\end{defi}
+
+%\begin{defi}
+%    Let $\mathcal{W}_0 \subset \mathcal{V}_0$ be the subset made of elements $\alpha \in \mathbb{R}^{{[n]}^6}$ such that for each $i_1,\ldots,i_6 \in [n]$ inequality $a_{i_1,\ldots,i_6} - \frac{1}{n^6} \geq 0$ holds. Observe that
+%    $$
+%    \mathcal{W} =  \lambda + \mathcal{W}_0.
+%    $$
+%\end{defi}
+
+%Now we know we actually want optimize a function $\alpha \mapsto \mathcal{J}_n\big(\varphi_n(\alpha + \lambda)\big)$, \textit{which is a cubic polynomial in $n^6$ variables}, over all $\alpha \in \mathcal{W}_0$ \textit{which is subset of a linear space bounded by linear inequalities}.
+
+Now we know we actually want optimize a function $f$ given by the formula $\mathbf{a} \mapsto \mathcal{J}_n\big(\varphi_n(\alpha)\big)$, \textit{which is a cubic polynomial in $n^6$ variables}, over all $\mathbf{a} \in \mathcal{W}$ \textit{which is subset of an affine subspace if bounded by linear inequalities}.
+
+\section{How do we actually write the program?}
+
+We will run a version of a gradient descent algorithm. We will apply Frank-Wolfe Algorithm which uses so called ''Conditional gradient''. Here are the steps:
+\begin{enumerate}[1.]
+    \item We have a given point $\mathbf{a} \in \mathcal{W}$;
+    \item Compute $\nabla f(\mathbf{a})$;
+    \item Use linear programming to find a point $\mathbf{o} \in \mathcal{W}$ which maximizes the value
+    $
+    \big\langle \nabla f(\mathbf{a}), \mathbf{o} \big\rangle
+    $;
+    \item Take a step of size $\varepsilon$ (maybe make it dependent on the length of the gradient?) from $\mathbf{a}$ towards $\mathbf{o}$ to obtain $\mathbf{a}'$;
+    \item (may be skipped) Calculate $f(\mathbf{a}')$;
+    \item iterate until result are satisfactory.
+\end{enumerate}
+
+\textcolor{red}{Maybe we may benefit from some random fluctuations, either in the gradient on random jumps of the vector $\mathbf{a}$.}
+
+It remains to tell how do we solve our linear programming problem:
+\begin{enumerate}[1.]
+    \item For a given $\mathbf{c} \in \mathbb{R}^{{[n]}^6}$ we want to find the vector $\mathbf{o} \in \mathcal{W}$ which maximizes 
+    $
+    \big\langle \mathbf{c},\mathbf{v} \big\rangle
+    $
+    over all vectors $\mathbf{v} \in \mathcal{W}$;
+    \item We take the initial subset $S \in \binom{[n]^6}{6n-5}$ \textcolor{red}{(in the first iteration, we give a subset which includes diagonal, in the later iterations we borrow this subset from the previous iteration -- it will be efficient because gradient changes slowly as $\mathbf{a}$ varies over $\mathcal{W}$)}
+\end{enumerate}
+
+
+
+
+
+
+
+
+\end{document}
