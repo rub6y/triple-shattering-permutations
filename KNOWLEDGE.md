@@ -152,6 +152,38 @@ Full numeric log: `records.jsonl` (196 entries). Raw witness data:
   to $1/2$ or plateaus below — not yet built.
 - **Independence/decorrelation**: actively harmful, confirms all gains come
   from forcing correlation/concentration near $H$.
+- **ML-guided search (`measurelib`, goal 2)**: a feature-based J-predictor
+  (PCA eigenvalues + hyperplane residual + "ones-alignment") hits 5-fold CV
+  $R^2=0.997$ predicting $J$ from structure alone -- an independent
+  confirmation that distance from $H$ almost fully determines $J$. A
+  move-scorer predicting a candidate move's $\Delta J$ needed the exact
+  Frank-Wolfe gradient as a feature (local move descriptors alone scored
+  $R^2<0$); used to bias (not replace) Metropolis proposals in
+  `measurelib.search.anneal_guided`. With only a single-coordinate move,
+  guided search beat plain search 16/16 seeds from a **random start** but
+  collapsed identically to plain search when defending a **near-optimal**
+  witness (that move isn't balance-preserving). Adding
+  `two_coordinate_transfer` (MATH.md SS5's balance-preserving move,
+  implemented for the measure setting) fixed peak-defense (final $J$ held
+  at ~0.486-0.489 vs plain's ~0.04-0.05, residual exactly 0 throughout) but
+  did not speed up cold-start climbing (balance-preserving candidates are
+  rare until structure has already developed). Full write-up:
+  `PermutationProblem/EXPERIMENTS_LOG.md` SS"Goal 2: ML-guided search".
+- **Local-optima landscape survey + basin-value predictor** (2026-08-11):
+  rigorized "isolated local maxima" (`scripts/survey_local_optima.py`,
+  MATH.md SS6.1) — 100% pairwise-distinctness at both n=26 (41/41) and n=78
+  (17/17) diverse starts, narrow basins (0/12 and 0/6 perturb-redescends
+  return to the same optimum at 20 double-swaps). Retargeted the
+  J-predictor onto this data (`scripts/train_basin_predictor.py`): label
+  changed from "own J" to "basin value" (J of the local optimum a descent
+  from a seed reaches), plus 4 new features (`ml_features.extract_v2`,
+  notably a cheap O(n_samples) Monte-Carlo J estimate) aimed at the
+  near-hyperplane regime where the old residual-dominated features
+  saturate. Old features catastrophically fail cross-scale (leave-scale-out
+  R²=-10.3 at n=80); the new ones fix it (R²=0.68-0.93 at every held-out
+  scale tested, n=20..936). Full write-up: `PermutationProblem/EXPERIMENTS_LOG.md`
+  §"Part B: rigorizing 'isolated local maxima' and retargeting the
+  J-predictor".
 
 ## 5. Open threads / possible ways forward
 
@@ -183,6 +215,14 @@ Construction side:
   into `measure.tex`.
 - Continue mining/pushing the `a_summary.txt` lineage (currently the best
   seed family, n up to 120) the way `good_permutation.txt` was mined.
+- ML-guided search (SS4): test at records.jsonl's actual scale (M up to
+  936) and head-to-head against `fw/`'s pipeline under an equal step
+  budget -- everything so far is n<=50. Warm-start `anneal_guided` from a
+  partial recursion seed (rather than pure random) to see if it closes the
+  from-scratch gap (item 2 above) now that a balance-preserving move
+  exists. The balance-move scorer's $R^2=0.67$ (vs 0.91-0.99 for the
+  single-coordinate one) is unexplained -- genuine noise ceiling at that
+  move's much smaller $\Delta J$ scale, or a fixable feature gap.
 
 ## 6. Project file map
 
@@ -200,7 +240,15 @@ Construction side:
   - `theory_approach/THEORY_NOTES.md` — theory-motivated construction
     write-ups (merged from 6 notes) + their `.py` scripts.
   - `fw/` — Frank-Wolfe/LP-oracle/objective/gradient/symmetry core library.
-  - `scripts/` — experiment drivers (one script per search/analysis run).
-  - `results/`, `plots/` — raw output data and figures.
+  - `measurelib/` — general-purpose measure/search library (goal 1's
+    `anneal`, goal 2's `anneal_guided` + `ml_features.py`'s feature
+    extractors); independent of `fw/` by design. `measurelib/tests/` has
+    its own regression suite (cross-checked against `fw/`).
+  - `scripts/` — experiment drivers (one script per search/analysis run),
+    including `train_j_predictor.py`, `train_move_scorer.py`,
+    `eval_guided_anneal.py` (goal 2).
+  - `results/`, `plots/` — raw output data and figures, including trained
+    models (`j_predictor.joblib`, `move_scorer.joblib`,
+    `balance_move_scorer.joblib`).
   - `rec_AI.py`, `recurence.py` — the recursive/blow-up construction engine.
   - `tests/` — regression test for the shattering predicate.
